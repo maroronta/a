@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>男磨き Journal</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+      background: #111;
+      color: #fff;
+    }
+
+    header {
+      background: #1b1b1b;
+      padding: 25px 20px;
+      text-align: center;
+      border-bottom: 1px solid #333;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    header p {
+      color: #999;
+      margin: 8px 0 0;
+    }
+
+    main {
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #1c1c1c;
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 15px;
+      background: #111;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 10px;
+      resize: vertical;
+      font-size: 16px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #777;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      background: #111;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .todo-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .todo-input input {
+      flex: 1;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      background: #fff;
+      color: #111;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    .save-button {
+      width: 100%;
+      background: #e5ff00;
+      color: #111;
+      font-size: 17px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #111;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .todo-item span {
+      flex: 1;
+    }
+
+    .todo-item.completed span {
+      text-decoration: line-through;
+      color: #777;
+    }
+
+    .delete-button {
+      background: #333;
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .journal-item {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .journal-item:hover {
+      border-color: #777;
+    }
+
+    .journal-date {
+      font-weight: bold;
+      color: #e5ff00;
+    }
+
+    .journal-preview {
+      color: #aaa;
+      margin-top: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty {
+      color: #777;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .status {
+      text-align: center;
+      color: #8cff8c;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    footer {
+      text-align: center;
+      color: #555;
+      padding: 30px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>🔥 男磨き Journal</h1>
+  <p>昨日の自分を超える</p>
+</header>
+
+<main>
+
+  <!-- 大目標 -->
+  <section class="card">
+    <h2>🎯 大目標</h2>
+    <textarea id="bigGoal" placeholder="自分はどうなりたい？"></textarea>
+  </section>
+
+  <!-- 月目標 -->
+  <section class="card">
+    <h2>📅 月目標</h2>
+    <textarea id="monthGoal" placeholder="今月達成したいこと"></textarea>
+  </section>
+
+  <!-- 週目標 -->
+  <section class="card">
+    <h2>📆 週目標</h2>
+    <textarea id="weekGoal" placeholder="今週やること"></textarea>
+  </section>
+
+  <!-- TODO -->
+  <section class="card">
+    <h2>✅ TODO</h2>
+
+    <div class="todo-input">
+      <input id="todoInput" placeholder="TODOを入力">
+      <button onclick="addTodo()">追加</button>
+    </div>
+
+    <div id="todoList"></div>
+  </section>
+
+  <!-- 自由記入 -->
+  <section class="card">
+    <h2>📝 自由記入</h2>
+    <textarea id="freeText" placeholder="思ったこと、アイデア、メモなど自由に書こう"></textarea>
+  </section>
+
+  <!-- 今日のジャーナル -->
+  <section class="card">
+    <h2>📖 今日のジャーナル</h2>
+
+    <p>今日できたこと</p>
+    <textarea id="doneToday" placeholder="今日できたことを書こう"></textarea>
+
+    <p>今日できなかったこと</p>
+    <textarea id="notDoneToday" placeholder="できなかったこと、改善したいこと"></textarea>
+
+    <p>今日感じたこと</p>
+    <textarea id="feelingToday" placeholder="今日の気分や感じたこと"></textarea>
+
+    <p>明日の自分へ</p>
+    <textarea id="tomorrow" placeholder="明日の自分に一言"></textarea>
+
+    <button class="save-button" onclick="saveJournal()">
+      💾 今日の日記を保存
+    </button>
+
+    <div class="status" id="status"></div>
+  </section>
+
+  <!-- 過去の日記 -->
+  <section class="card">
+    <h2>📚 過去の日記</h2>
+
+    <div id="journalList"></div>
+  </section>
+
+</main>
+
+<footer>
+  男磨き Journal
+</footer>
+
+
+<script>
+
+  // =========================
+  // 初期化
+  // =========================
+
+  loadGoals();
+  loadTodos();
+  showJournals();
+
+
+  // =========================
+  // 大目標・月目標・週目標・自由記入
+  // =========================
+
+  document.getElementById("bigGoal").addEventListener("input", saveGoals);
+  document.getElementById("monthGoal").addEventListener("input", saveGoals);
+  document.getElementById("weekGoal").addEventListener("input", saveGoals);
+  document.getElementById("freeText").addEventListener("input", saveGoals);
+
+
+  function saveGoals() {
+    const goals = {
+      bigGoal: document.getElementById("bigGoal").value,
+      monthGoal: document.getElementById("monthGoal").value,
+      weekGoal: document.getElementById("weekGoal").value,
+      freeText: document.getElementById("freeText").value
+    };
+
+    localStorage.setItem("goals", JSON.stringify(goals));
+  }
+
+
+  function loadGoals() {
+    const saved = localStorage.getItem("goals");
+
+    if (!saved) return;
+
+    const goals = JSON.parse(saved);
+
+    document.getElementById("bigGoal").value = goals.bigGoal || "";
+    document.getElementById("monthGoal").value = goals.monthGoal || "";
+    document.getElementById("weekGoal").value = goals.weekGoal || "";
+    document.getElementById("freeText").value = goals.freeText || "";
+  }
+
+
+  // =========================
+  // TODO
+  // =========================
+
+  let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+
+  function addTodo() {
+
+    const input = document.getElementById("todoInput");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    todos.push({
+      text: text,
+      completed: false
+    });
+
+    input.value = "";
+
+    saveTodos();
+    loadTodos();
+  }
+
+
+  function toggleTodo(index) {
+    todos[index].completed = !todos[index].completed;
+
+    saveTodos();
+    loadTodos();
+  }
+
+
+  function deleteTodo(index) {
+    todos.splice(index, 1);
+
+    saveTodos();
+    loadTodos();
+  }
+
+
+  function saveTodos() {
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }
+
+
+  function loadTodos() {
+
+    const list = document.getElementById("todoList");
+
+    list.innerHTML = "";
+
+    if (todos.length === 0) {
+      list.innerHTML = '<div class="empty">TODOはありません</div>';
+      return;
+    }
+
+    todos.forEach((todo, index) => {
+
+      const div = document.createElement("div");
+
+      div.className =
+        "todo-item " +
+        (todo.completed ? "completed" : "");
+
+      div.innerHTML = `
+        <input
+          type="checkbox"
+          ${todo.completed ? "checked" : ""}
+          onchange="toggleTodo(${index})"
+          style="width:auto;"
+        >
+
+        <span>${escapeHTML(todo.text)}</span>
+
+        <button
+          class="delete-button"
+          onclick="deleteTodo(${index})">
+          削除
+        </button>
+      `;
+
+      list.appendChild(div);
+    });
+  }
+
+
+  // =========================
+  // ジャーナル保存
+  // =========================
+
+  function saveJournal() {
+
+    const journal = {
+
+      date: getToday(),
+
+      done: document.getElementById("doneToday").value,
+
+      notDone:
+        document.getElementById("notDoneToday").value,
+
+      feeling:
+        document.getElementById("feelingToday").value,
+
+      tomorrow:
+        document.getElementById("tomorrow").value
+    };
+
+
+    let journals =
+      JSON.parse(localStorage.getItem("journals")) || [];
+
+
+    // 同じ日の記録があれば上書き
+    const existingIndex =
+      journals.findIndex(j => j.date === journal.date);
+
+
+    if (existingIndex >= 0) {
+      journals[existingIndex] = journal;
+    } else {
+      journals.unshift(journal);
+    }
+
+
+    localStorage.setItem(
+      "journals",
+      JSON.stringify(journals)
+    );
+
+
+    document.getElementById("status").textContent =
+      "保存しました ✓";
+
+
+    showJournals();
+  }
+
+
+  // =========================
+  // 過去の日記
+  // =========================
+
+  function showJournals() {
+
+    const list =
+      document.getElementById("journalList");
+
+    const journals =
+      JSON.parse(localStorage.getItem("journals")) || [];
+
+
+    list.innerHTML = "";
+
+
+    if (journals.length === 0) {
+
+      list.innerHTML =
+        '<div class="empty">まだ日記がありません</div>';
+
+      return;
+    }
+
+
+    journals.forEach((journal, index) => {
+
+      const div =
+        document.createElement("div");
+
+      div.className = "journal-item";
+
+      div.onclick = function() {
+        openJournal(index);
+      };
+
+
+      const preview =
+        journal.done ||
+        journal.feeling ||
+        journal.notDone ||
+        "内容なし";
+
+
+      div.innerHTML = `
+        <div class="journal-date">
+          📖 ${journal.date}
+        </div>
+
+        <div class="journal-preview">
+          ${escapeHTML(preview)}
+        </div>
+      `;
+
+
+      list.appendChild(div);
+    });
+  }
+
+
+  // =========================
+  // 過去の日記を開く
+  // =========================
+
+  function openJournal(index) {
+
+    const journals =
+      JSON.parse(localStorage.getItem("journals")) || [];
+
+    const journal = journals[index];
+
+
+    const message = `
+📖 ${journal.date}
+
+【今日できたこと】
+${journal.done || "なし"}
+
+【今日できなかったこと】
+${journal.notDone || "なし"}
+
+【今日感じたこと】
+${journal.feeling || "なし"}
+
+【明日の自分へ】
+${journal.tomorrow || "なし"}
+    `;
+
+
+    alert(message);
+  }
+
+
+  // =========================
+  // 今日の日付
+  // =========================
+
+  function getToday() {
+
+    const now = new Date();
+
+    const year = now.getFullYear();
+
+    const month =
+      String(now.getMonth() + 1).padStart(2, "0");
+
+    const day =
+      String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
+
+
+  // =========================
+  // HTML対策
+  // =========================
+
+  function escapeHTML(text) {
+
+    const div =
+      document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+  }
+
+</script>
+
+</body>
+</html>
